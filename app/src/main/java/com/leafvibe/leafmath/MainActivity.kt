@@ -252,18 +252,54 @@ private class MathEvaluator(private val input: String) {
     private fun unary(): Double {
         if (eat('+')) return unary()
         if (eat('-') || eat('−')) return -unary()
-        if (input.regionMatches(pos, "sqrt(", 0, 5, true)) {
-            pos += 5; val v = expression()
+        skip()
+        if (pos < input.length && input[pos].isLetter()) {
+            val start = pos
+            while (pos < input.length && input[pos].isLetter()) pos++
+            val name = input.substring(start, pos).lowercase()
+            if (name == "pi") return postfix(Math.PI)
+            if (name == "e") return postfix(Math.E)
+            if (!eat('(')) error("Parenthèses attendues après $name")
+            val arg = expression()
             if (!eat(')')) error("Parenthèse manquante")
-            if (v < 0) error("Racine d'un nombre négatif")
-            return kotlin.math.sqrt(v)
+            val value = when (name) {
+                "sqrt" -> { if (arg < 0) error("Racine négative"); sqrt(arg) }
+                "sin" -> sin(Math.toRadians(arg))
+                "cos" -> cos(Math.toRadians(arg))
+                "tan" -> { val rad = Math.toRadians(arg); if (abs(cos(rad)) < 1e-12) error("Tangente non définie"); tan(rad) }
+                "ln" -> { if (arg <= 0) error("ln exige un nombre positif"); ln(arg) }
+                "log" -> { if (arg <= 0) error("log exige un nombre positif"); log10(arg) }
+                "abs" -> abs(arg)
+                "exp" -> exp(arg)
+                else -> error("Fonction inconnue : $name")
+            }
+            return postfix(value)
         }
-        if (eat('(')) { val v = expression(); if (!eat(')')) error("Parenthèse manquante"); return v }
+        if (eat('(')) { val v = expression(); if (!eat(')')) error("Parenthèse manquante"); return postfix(v) }
         skip()
         val start = pos
-        while (pos < input.length && (input[pos].isDigit() || input[pos] == '.')) pos++
+        var dot = false
+        while (pos < input.length && (input[pos].isDigit() || (input[pos] == '.' && !dot))) {
+            if (input[pos] == '.') dot = true
+            pos++
+        }
         if (start == pos) error("Nombre attendu")
-        return input.substring(start, pos).toDouble()
+        return postfix(input.substring(start, pos).toDouble())
+    }
+    private fun postfix(initial: Double): Double {
+        var value = initial
+        while (true) {
+            when {
+                eat('%') -> value /= 100.0
+                eat('!') -> {
+                    if (value < 0 || value > 170 || value % 1.0 != 0.0) error("Factorielle : entier de 0 à 170 requis")
+                    var result = 1.0
+                    for (n in 2..value.toInt()) result *= n
+                    value = result
+                }
+                else -> return value
+            }
+        }
     }
     fun calculate(): Double {
         val result = expression(); skip()
