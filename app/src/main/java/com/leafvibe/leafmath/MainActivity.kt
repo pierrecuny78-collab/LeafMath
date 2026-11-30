@@ -255,13 +255,17 @@ private class MathEvaluator(private val input: String) {
         var x = power()
         while (true) { x = when { eat('*') || eat('×') -> x * power(); eat('/') || eat('÷') -> { val divisor = power(); if (divisor == 0.0) error("Division par zéro"); x / divisor }; else -> return x } }
     }
+    // Unary signs sit below exponentiation: -2^2 is -4, while 2^-2 is 0.25.
     private fun power(): Double {
-        val x = unary()
-        return if (eat('^')) Math.pow(x, power()) else x
+        val base = atom()
+        return if (eat('^')) base.pow(unary()) else base
     }
     private fun unary(): Double {
         if (eat('+')) return unary()
         if (eat('-') || eat('−')) return -unary()
+        return power()
+    }
+    private fun atom(): Double {
         skip()
         if (pos < input.length && input[pos].isLetter()) {
             val start = pos
