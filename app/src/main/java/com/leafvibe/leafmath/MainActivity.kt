@@ -15,6 +15,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import org.json.JSONArray
@@ -102,7 +103,7 @@ private fun LeafMathScreen(entries: List<MathEntry>, onSave: (List<MathEntry>) -
                         Text("LeafMath", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
                         Text("Calculer • Comprendre • Mémoriser", color = LeafGreen, fontSize = 12.sp)
                     }
-                    Icon(Icons.Default.Functions, null, tint = LeafGreen, modifier = Modifier.size(32.dp))
+                    Image(painter = painterResource(R.mipmap.ic_launcher), contentDescription = "Icône LeafMath", modifier = Modifier.size(42.dp))
                 }
                 Spacer(Modifier.height(10.dp))
                 OutlinedTextField(search, { search = it }, Modifier.fillMaxWidth(),
