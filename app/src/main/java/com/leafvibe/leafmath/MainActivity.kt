@@ -250,7 +250,7 @@ private class MathEvaluator(private val input: String) {
     }
     private fun term(): Double {
         var x = power()
-        while (true) { x = when { eat('*') || eat('×') -> x * power(); eat('/') || eat('÷') -> x / power(); else -> return x } }
+        while (true) { x = when { eat('*') || eat('×') -> x * power(); eat('/') || eat('÷') -> { val divisor = power(); if (divisor == 0.0) error("Division par zéro"); x / divisor }; else -> return x } }
     }
     private fun power(): Double {
         val x = unary()
