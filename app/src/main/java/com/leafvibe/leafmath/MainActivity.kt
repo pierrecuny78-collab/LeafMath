@@ -19,7 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import org.json.JSONArray
 import org.json.JSONObject
-import kotlin.math.abs
+import kotlin.math.*
 
 private val LeafNavy = Color(0xFF0F1B2B)
 private val LeafPanel = Color(0xFF192A3D)
@@ -131,14 +131,17 @@ private fun LeafMathScreen(entries: List<MathEntry>, onSave: (List<MathEntry>) -
                 item { SectionTitle("CALCULATRICE") }
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                        listOf("7 8 9 ÷", "4 5 6 ×", "1 2 3 −", "C 0 = +", "( ) √ ^").forEach { line ->
+                        listOf("sin cos tan ln", "log √ π e", "7 8 9 ÷", "4 5 6 ×", "1 2 3 −", "C 0 = +", "( ) ^ %", "⌫ ! abs").forEach { line ->
                             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                                 line.split(" ").forEach { key ->
                                     Button(onClick = {
                                         when (key) {
                                             "C" -> { calc = "0"; calcMessage = "" }
                                             "=" -> { val result = MathEvaluator.evaluate(calc); calc = result.first; calcMessage = result.second }
-                                            "√" -> { calc = "sqrt($calc)" }
+                                            "√", "sin", "cos", "tan", "ln", "log", "abs" -> { calc = "$key($calc)" }
+                                            "π" -> calc = if (calc == "0") "pi" else "$calc*pi"
+                                            "e" -> calc = if (calc == "0") "e" else "$calc*e"
+                                            "⌫" -> calc = if (calc.length <= 1) "0" else calc.dropLast(1)
                                             else -> calc = if (calc == "0" && key.firstOrNull()?.isDigit() == true) key else calc + key
                                         }
                                     }, modifier = Modifier.weight(1f).height(44.dp),
@@ -236,7 +239,7 @@ private class MathEvaluator(private val input: String) {
     private fun eat(c: Char): Boolean { skip(); if (pos < input.length && input[pos] == c) { pos++; return true }; return false }
     private fun expression(): Double {
         var x = term()
-        while (true) { x = when { eat('+') -> x + term(); eat('-') -> x - term(); else -> return x } }
+        while (true) { x = when { eat('+') -> x + term(); eat('-') || eat('−') -> x - term(); else -> return x } }
     }
     private fun term(): Double {
         var x = power()
