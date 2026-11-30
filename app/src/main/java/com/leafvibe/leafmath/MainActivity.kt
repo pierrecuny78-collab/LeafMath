@@ -138,7 +138,8 @@ private fun LeafMathScreen(entries: List<MathEntry>, onSave: (List<MathEntry>) -
                                         when (key) {
                                             "C" -> { calc = "0"; calcMessage = "" }
                                             "=" -> { val result = MathEvaluator.evaluate(calc); calc = result.first; calcMessage = result.second }
-                                            "√", "sin", "cos", "tan", "ln", "log", "abs" -> { calc = "$key($calc)" }
+                                            "√" -> { calc = "sqrt($calc)" }
+                                            "sin", "cos", "tan", "ln", "log", "abs" -> { calc = "$key($calc)" }
                                             "π" -> calc = if (calc == "0") "pi" else "$calc*pi"
                                             "e" -> calc = if (calc == "0") "e" else "$calc*e"
                                             "⌫" -> calc = if (calc.length <= 1) "0" else calc.dropLast(1)
@@ -152,6 +153,12 @@ private fun LeafMathScreen(entries: List<MathEntry>, onSave: (List<MathEntry>) -
                             }
                         }
                         if (calcMessage.isNotBlank()) Text(calcMessage, color = Color(0xFFFFC857), fontSize = 12.sp)
+                        OutlinedButton(onClick = {
+                            if (calc.isNotBlank() && calcMessage.isBlank()) {
+                                onSave(entries + MathEntry(System.currentTimeMillis(), "Calcul : $calc", "Mes calculs", calc,
+                                    "Résultat enregistré depuis la calculatrice.", "Exemple"))
+                            }
+                        }) { Icon(Icons.Default.BookmarkAdd, null); Text("Enregistrer le calcul") }
                     }
                 }
                 item {
@@ -161,7 +168,7 @@ private fun LeafMathScreen(entries: List<MathEntry>, onSave: (List<MathEntry>) -
                             Icon(Icons.Default.Add, null); Text("Ajouter")
                         }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         categories.forEach { c -> FilterChip(selected = category == c, onClick = { category = c }, label = { Text(c) }) }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
