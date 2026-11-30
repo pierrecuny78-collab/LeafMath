@@ -44,7 +44,7 @@ class MainActivity : ComponentActivity() {
                     loaded += MathEntry(o.optLong("id", i.toLong()), o.optString("title"), o.optString("category"),
                         o.optString("expression"), o.optString("explanation"), o.optString("kind", "Formule"), o.optBoolean("favorite"))
                 }
-                mutableStateOf(loaded.ifEmpty { sampleEntries() })
+                mutableStateOf(if (prefs.contains("entries")) loaded else sampleEntries())
             }
             fun save(list: List<MathEntry>) {
                 val array = JSONArray()
@@ -79,6 +79,7 @@ private fun LeafMathScreen(entries: List<MathEntry>, onSave: (List<MathEntry>) -
     var favoritesOnly by remember { mutableStateOf(false) }
     var calc by remember { mutableStateOf("0") }
     var calcMessage by remember { mutableStateOf("") }
+    var lastCalculation by remember { mutableStateOf("") }
     var editor by remember { mutableStateOf(false) }
     var editingId by remember { mutableStateOf<Long?>(null) }
     var title by remember { mutableStateOf("") }
@@ -136,14 +137,14 @@ private fun LeafMathScreen(entries: List<MathEntry>, onSave: (List<MathEntry>) -
                                 line.split(" ").forEach { key ->
                                     Button(onClick = {
                                         when (key) {
-                                            "C" -> { calc = "0"; calcMessage = "" }
-                                            "=" -> { val result = MathEvaluator.evaluate(calc); calc = result.first; calcMessage = result.second }
+                                            "C" -> { calc = "0"; calcMessage = ""; lastCalculation = "" }
+                                            "=" -> { lastCalculation = calc; val result = MathEvaluator.evaluate(calc); calc = result.first; calcMessage = result.second }
                                             "√" -> { calc = "sqrt($calc)" }
                                             "sin", "cos", "tan", "ln", "log", "abs" -> { calc = "$key($calc)" }
                                             "π" -> calc = if (calc == "0") "pi" else "$calc*pi"
                                             "e" -> calc = if (calc == "0") "e" else "$calc*e"
                                             "⌫" -> calc = if (calc.length <= 1) "0" else calc.dropLast(1)
-                                            else -> calc = if (calc == "0" && key.firstOrNull()?.isDigit() == true) key else calc + key
+                                            else -> { lastCalculation = ""; calcMessage = ""; calc = if (calc == "0" && key.firstOrNull()?.isDigit() == true) key else calc + key }
                                         }
                                     }, modifier = Modifier.weight(1f).height(44.dp),
                                         colors = ButtonDefaults.buttonColors(containerColor = if (key in listOf("=", "+", "−", "×", "÷")) LeafGreen else LeafPanel,
@@ -155,8 +156,9 @@ private fun LeafMathScreen(entries: List<MathEntry>, onSave: (List<MathEntry>) -
                         if (calcMessage.isNotBlank()) Text(calcMessage, color = Color(0xFFFFC857), fontSize = 12.sp)
                         OutlinedButton(onClick = {
                             if (calc.isNotBlank() && calcMessage.isBlank()) {
-                                onSave(entries + MathEntry(System.currentTimeMillis(), "Calcul : $calc", "Mes calculs", calc,
-                                    "Résultat enregistré depuis la calculatrice.", "Exemple"))
+                                onSave(entries + MathEntry(System.currentTimeMillis(), "Calcul : $calc", "Mes calculs",
+                                    if (lastCalculation.isBlank()) calc else "$lastCalculation = $calc",
+                                    "Expression et résultat enregistrés depuis la calculatrice.", "Exemple"))
                             }
                         }) { Icon(Icons.Default.BookmarkAdd, null); Text("Enregistrer le calcul") }
                     }
