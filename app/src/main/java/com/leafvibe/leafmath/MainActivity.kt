@@ -103,7 +103,7 @@ private fun LeafMathScreen(entries: List<MathEntry>, onSave: (List<MathEntry>) -
                         Text("LeafMath", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
                         Text("Calculer • Comprendre • Mémoriser", color = LeafGreen, fontSize = 12.sp)
                     }
-                    Image(painter = painterResource(R.mipmap.ic_launcher), contentDescription = "Icône LeafMath", modifier = Modifier.size(42.dp))
+                    Image(painter = painterResource(R.drawable.ic_leafmath_brand), contentDescription = "Icône LeafMath", modifier = Modifier.size(42.dp))
                 }
                 Spacer(Modifier.height(10.dp))
                 OutlinedTextField(search, { search = it }, Modifier.fillMaxWidth(),
