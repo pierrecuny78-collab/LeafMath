@@ -57,7 +57,7 @@ class MainActivity : ComponentActivity() {
                     val sharedExplanation = payload?.optString("explanation").orEmpty().ifBlank { "Importé depuis une autre application LeafVibe." }
                     initial.add(MathEntry(System.currentTimeMillis(), sharedTitle, "Depuis LeafPhysiqueChimie", sharedFormula, sharedExplanation, "Formule"))
                 }
-                mutableStateOf(initial)
+                mutableStateOf(initial.toList())
             }
             fun save(list: List<MathEntry>) {
                 val array = JSONArray()
